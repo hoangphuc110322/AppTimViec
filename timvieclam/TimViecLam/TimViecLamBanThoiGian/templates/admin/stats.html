@@ -1,0 +1,205 @@
+{% extends 'admin/base_site.html' %}
+
+{% block content %}
+
+<h1>THỐNG KÊ SỐ LƯỢNG VIỆC LÀM</h1>
+
+<form method="get">
+    <label for="thoi_gian">Thống kê theo:</label>
+    <select name="thoi_gian" id="thoi_gian" onchange="this.form.submit()">
+        <option value="thang" {% if stats.thoi_gian == "thang" %}selected{% endif %}>Tháng</option>
+        <option value="quy" {% if stats.thoi_gian == "quy" %}selected{% endif %}>Quý</option>
+        <option value="nam" {% if stats.thoi_gian == "nam" %}selected{% endif %}>Năm</option>
+
+    </select>
+
+    <label for="nam_chon">Năm:</label>
+    <select name="nam_chon" id="nam_chon" onchange="this.form.submit()">
+        {% for n in stats.nam %}
+        <option value="{{n}}" {% if n == stats.nam_chon %}selected{% endif %}>{{n}}</option>
+        {% endfor %}
+    </select>
+
+    <label for="loai_cong_viec">Loại công việc:</label>
+    <select name="loai_cong_viec" id="loai_cong_viec" onchange="this.form.submit()">
+        <option value="tat_ca" {% if stats.loai_cong_viec == "tat_ca" %}selected{% endif %}>Tất cả</option>
+        <option value="toan_thoi_gian" {% if stats.loai_cong_viec == "toan_thoi_gian" %}selected{% endif %}>Toàn thời gian</option>
+        <option value="ban_thoi_gian" {% if stats.loai_cong_viec == "ban_thoi_gian" %}selected{% endif %}>Bán thời gian</option>
+    </select>
+</form>
+
+<table style="margin-top:50px; margin-bottom:40px">
+    <thead>
+    <tr>
+        <th>
+            {% if stats.thoi_gian == "thang" %}Tháng
+            {% elif stats.thoi_gian == "quy" %}Quý
+            {% else %}Năm{% endif %}
+        </th>
+        <th>Loại công việc</th>
+        <th>Số lượng</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for v in stats.tong_viec_lam_theo_loai %}
+    <tr>
+        <!--        {# nếu annotate ExtractQuarter, dùng v.quarter và v.year }-->
+        {% if stats.thoi_gian == "quy" %}
+        <td>Q{{ v.quarter }} {{ v.year }}</td>
+        {% elif stats.thoi_gian == "nam" %}
+        <td>{{ v.year }}</td>
+        {% else %}
+        <td>{{ v.month }}/{{ v.year }}</td>
+        {% endif %}
+        <td>{{ v.kieu_cong_viec__kieu_cong_viec }}</td>
+        <td>{{ v.tong_viec_lam }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="3">Không có dữ liệu</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+
+<div style="width: 50%;">
+    <canvas id="myChart"></canvas>
+</div>
+
+
+<h1 style="margin-top:50px">THỐNG KÊ NGƯỜI DÙNG</h1>
+<form method="get">
+    <label for="nguoi_dung_thoi_gian">Thống kê theo:</label>
+    <select name="nguoi_dung_thoi_gian" id="nguoi_dung_thoi_gian" onchange="this.form.submit()">
+        <option value="thang" {% if stats.nguoi_dung_thoi_gian == "thang" %}selected{% endif %}>Tháng</option>
+        <option value="quy" {% if stats.nguoi_dung_thoi_gian == "quy" %}selected{% endif %}>Quý</option>
+        <option value="nam" {% if stats.nguoi_dung_thoi_gian == "nam" %}selected{% endif %}>Năm</option>
+
+    </select>
+    <label for="nguoi_dung_nam_chon">Năm:</label>
+    <select name="nguoi_dung_nam_chon" id="nguoi_dung_nam_chon" onchange="this.form.submit()">
+        {% for n in stats.nam %}
+        <option value="{{n}}" {% if n == stats.nguoi_dung_nam_chon %}selected{% endif %}>{{n}}</option>
+        {% endfor %}
+    </select>
+</form>
+
+<h2>Kết quả thống kê</h2>
+    <table style="margin-top:10px; margin-bottom:30px">
+    <thead>
+    <tr>
+        <th>
+            {% if stats.nguoi_dung_thoi_gian == "thang" %}Tháng
+            {% elif stats.nguoi_dung_thoi_gian == "quy" %}Quý
+            {% else %}Năm{% endif %}
+        </th>
+        <th>Vai trò</th>
+        <th>Số lượng</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for u in stats.tong_nguoi_dung %}
+    <tr>
+        <td>
+            {% if stats.nguoi_dung_thoi_gian == "quy" %}
+              Q{{ u.quarter }} {{ u.year }}
+            {% elif stats.nguoi_dung_thoi_gian == "nam" %}
+              {{ u.year }}
+            {% else %}
+              {{ u.month }}/{{ u.year }}
+            {% endif %}
+        </td>
+        <td>
+            {% if u.role == "UNGVIEN" %}Ứng viên
+            {% elif u.role == "NHATUYENDUNG" %}Nhà Tuyển dụng
+            {% else %}Quản trị viên{% endif %}
+        </td>
+        <td>{{ u.tong_nguoi_dung }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="3">Không có dữ liệu</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+
+<div style="width: 50%;">
+    <canvas id="myChart2"></canvas>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+
+    let data = [];
+    let labels = [];
+
+    {% for viec_lam in stats.tong_viec_lam_theo_loai %}
+         data.push({{ viec_lam.tong_viec_lam }})
+      {% if stats.thoi_gian == 'quy' %}
+         labels.push('Q{{ viec_lam.quarter }} {{ viec_lam.year }}');
+      {% elif stats.thoi_gian == 'nam' %}
+          labels.push('{{ viec_lam.year }}');
+      {% else %}
+          labels.push('{{ viec_lam.month }}/{{ viec_lam.year }}');
+      {% endif %}
+    {% endfor %}
+
+
+window.onload = function() {
+      const ctx = document.getElementById('myChart');
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Số lượng',
+            data: data,
+            borderWidth: 1,
+            backgroundColor: ['red', 'green', 'blue', 'orange', 'purple', 'cyan']
+          }]
+        },
+        options: {
+          scales: {
+            y: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('myChart2');
+      new Chart(ctx2, {
+     type: 'bar', // có thể dùng 'bar' hoặc 'doughnut' nếu muốn
+     data: {
+        labels: [{% for stat in stats.tong_nguoi_dung %}"{{ stat.role }}",{% endfor %}],
+        datasets: [{
+            label: 'Số người dùng',
+            data: [{% for stat in stats.tong_nguoi_dung %}{{ stat.tong_nguoi_dung }},{% endfor %}],
+            backgroundColor: ['#36A2EB', '#FF6384'],
+            borderWidth: 1
+        }]
+     },
+     options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            },
+             title: {
+                    display: true,
+                    text: 'Thống kê người dùng'
+                }
+        }
+    }
+});
+
+}
+</script>
+
+{% endblock %}

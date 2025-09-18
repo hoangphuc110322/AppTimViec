@@ -1,0 +1,79 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Các công ty chờ xét duyệt</h1>
+
+{% for cong_ty in danh_sach_cong_ty %}
+    <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px;">
+        <h3 style="margin: 0; cursor: pointer;" onclick="toggleChiTiet({{ cong_ty.id }})">
+            {{ cong_ty.ten_cong_ty }}
+            <span id="expand{{ cong_ty.id }}" style="font-size: 18px; font-weight: bold; color: #3498DB;">
+                + <!-- Phóng to-->
+            </span>
+        </h3>
+        <div id="chiTiet{{ cong_ty.id }}" style="display: none; margin-top: 10px;">
+            <h2>{{ cong_ty.ten_cong_ty }}</h2>
+            <p><strong>Mã số thuế:</strong> {{ cong_ty.ma_so_thue }}</p>
+            <p><strong>Địa chỉ:</strong> {{ cong_ty.dia_chi | safe }}</p>
+            <p><strong>Website:</strong> <a href="{{ cong_ty.website }}" target="_blank" style="color: #3498DB;">{{ cong_ty.website }}</a></p>
+            <p><strong>Giới thiệu:</strong> {{ cong_ty.gioi_thieu | safe }}</p>
+
+            <p><strong>Ảnh xác thực:</strong></p>
+            <div style="display: flex; flex-wrap: wrap;">
+                {% for anh in cong_ty.xac_thuc_cong_ty.all %}
+                    <a href="{{ anh.url.url }}" target="_blank">
+                        <img src="{{ anh.url.url }}" width="200" style="margin: 10px; cursor: zoom-in;" />
+                    </a>
+                {% empty %}
+                    <p>Không có ảnh</p>
+                {% endfor %}
+            </div>
+
+            <p>
+                <a href="{% url 'TimViecLam:admin_duyet_cong_ty' cong_ty.id %}" class="button">✅ Duyệt</a>
+                <a href="{% url 'TimViecLam:admin_tu_choi_cong_ty' cong_ty.id %}" class="button">❌ Từ chối</a>
+            </p>
+
+            <p style="text-align: right;">
+                <span id="collapse{{ cong_ty.id }}" style="font-size: 18px; font-weight: bold; color: #3498DB; cursor: pointer;">
+                    − <!-- Thu nhỏ-->
+                </span>
+            </p>
+        </div>
+    </div>
+{% empty %}
+    <p>Không có công ty nào đang chờ duyệt.</p>
+{% endfor %}
+
+<script>
+    // Hàm phóng to thu nhỏ chi tiết công ty
+    function toggleChiTiet(id) {
+        const chiTiet = document.getElementById("chiTiet" + id);
+        const expandButton = document.getElementById("expand" + id);
+        const collapseButton = document.getElementById("collapse" + id);
+
+        // Nếu chi tiết đang ẩn, hiển thị và thay đổi dấu cộng thành dấu trừ
+        if (chiTiet.style.display === "none") {
+            chiTiet.style.display = "block";
+            expandButton.innerHTML = "−";  // Thay dấu cộng thành dấu trừ
+            collapseButton.style.display = "inline";  // Hiển thị nút thu nhỏ
+        } else {
+            chiTiet.style.display = "none";
+            expandButton.innerHTML = "+";  // Thay dấu trừ thành dấu cộng
+            collapseButton.style.display = "none";  // Ẩn nút thu nhỏ
+        }
+    }
+
+    // Hàm thu gọn chi tiết công ty
+    function collapseChiTiet(id) {
+        const chiTiet = document.getElementById("chiTiet" + id);
+        const expandButton = document.getElementById("expand" + id);
+        const collapseButton = document.getElementById("collapse" + id);
+
+        chiTiet.style.display = "none";
+        expandButton.innerHTML = "+";  // Thay dấu trừ thành dấu cộng
+        collapseButton.style.display = "none";  // Ẩn nút thu nhỏ
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,40 @@
+# ===================== #
+# Backend (Python/Django)
+# ===================== #
+*.pyc
+__pycache__/
+db.sqlite3
+/media/
+.env
+.env.local
+*.log
+/staticfiles/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===================== #
+# Frontend (React Native)
+# ===================== #
+/node_modules/
+/.expo/
+/.expo-shared/
+/android/app/build/
+/ios/build/
+/ios/Pods/
+/*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig
+
+# ===================== #
+# Hệ điều hành & Editor #
+# ===================== #
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
